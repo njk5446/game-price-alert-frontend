@@ -18,4 +18,9 @@ export function getErrorMessage(error: unknown): string {
     return '알 수 없는 오류가 발생했습니다.'
 }
 
+// 로그인이 필요한 오류(401)인지
+export function isUnauthorized(error: unknown): boolean {
+    return axios.isAxiosError(error) && error.response?.status === 401
+}
+
 export default client

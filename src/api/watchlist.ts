@@ -12,7 +12,22 @@ export interface Watchlist {
   isBelowTarget: boolean        // 목표가 이하 여부
 }
 
+// 찜하기 목록 조회
 export const getMyWatchlist = async (): Promise<Watchlist[]> => {
   const res = await client.get<Watchlist[]>('/api/watchlist')
   return res.data
 }
+
+// 찜하기
+export const addWatch = async (itadId: string, targetPrice: number): Promise<Watchlist> => {
+  const res = await client.post<Watchlist>('/api/watchlist', { itadId, targetPrice })
+  return res.data
+}
+
+// 찜 목표가 수정
+export const updateTargetPrice = (watchlistId: number, newTargetPrice: number) =>
+    client.put(`/api/watchlist/${watchlistId}`, { newTargetPrice })
+
+// 찜 삭제
+export const removeWatch = (watchlistId: number) =>
+    client.delete(`/api/watchlist/${watchlistId}`)
