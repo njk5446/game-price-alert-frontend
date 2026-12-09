@@ -1,7 +1,9 @@
 import axios from "axios";
 
+
 // 백엔드 호출용 공통 인스턴스. vite 프록시(/api)를 거친다
 const client = axios.create({
+    baseURL: '/api', // 공통 주소 앞부분
     withCredentials: true, // 세션 쿠키를 주고받기 위해 필요
 })
 

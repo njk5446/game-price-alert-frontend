@@ -4,15 +4,25 @@ import WatchlistPage from './pages/WatchlistPage'
 import Home from './pages/Home'
 import GameDetail from "./pages/GameDetail.tsx";
 import Signup from "./pages/Signup.tsx";
+import NavBar from "./components/NavBar.tsx";
+import RequireAuth from "./components/RequireAuth.tsx";
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/watchlist" element={<WatchlistPage />} />
-      <Route path="/games/:itadId" element={<GameDetail />} />
-    </Routes>
+    <>
+      <NavBar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/watchlist" element={
+          <RequireAuth>
+            <WatchlistPage />
+          </RequireAuth>
+          }
+        />
+        <Route path="/games/:itadId" element={<GameDetail />} />
+      </Routes>
+    </>
   )
 }

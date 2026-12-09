@@ -1,0 +1,56 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { getMe, logout as logoutApi } from '../api/auth'
+import type { Me } from '../api/auth'
+import { isUnauthorized } from '../api/client'
+
+// 공유할 값
+interface AuthContextValue {
+    me: Me | null // null이면 로그아웃 상태
+    loading: boolean // 최초 확인 중
+    refresh: () => Promise<void>
+    logout: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+    const [me, setMe] = useState<Me | null>(null)
+    const [loading, setLoading] = useState(true)
+
+    // 내 정보 다시 조회
+    const refresh = async () => {
+        try {
+            setMe(await getMe())
+        } catch (err) {
+            if (isUnauthorized(err)) {
+                setMe(null) // 401 → 로그아웃 상태
+            }
+            // 그 외(네트워크 오류, 502 등)는 기존 상태 유지
+        }
+    }
+
+    // 로그아웃
+    const logout = async () => {
+        await logoutApi()
+        setMe(null)
+    }
+
+    // 앱 시작 시 한 번 조회
+    useEffect(() => {
+        refresh().finally(() => setLoading(false))
+    }, [])
+
+    return (
+        <AuthContext.Provider value={{ me, loading, refresh, logout }}>
+            {children}
+        </AuthContext.Provider>
+    )
+}
+
+// 꺼내 쓰는 훅
+export function useAuth() {
+    const value = useContext(AuthContext)
+    if (!value) throw new Error('AuthProvider 안에서만 사용할 수 있습니다.')
+    return value
+}

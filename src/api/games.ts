@@ -53,16 +53,16 @@ export interface PriceHistoryItem {
 }
 
 export const getGameDetail = async (itadId: string): Promise<GameDetail> => {
-  const res = await client.get<GameDetail>(`/api/games/${itadId}/detail`)
+  const res = await client.get<GameDetail>(`/games/${itadId}/detail`)
   return res.data
 }
 
 export const searchGames = async (title: string): Promise<GameSearchResult[]> => {
-  const res = await client.get<GameSearchResult[]>('/api/games/search', { params: { title } })
+  const res = await client.get<GameSearchResult[]>('/games/search', { params: { title } })
   return res.data
 }
 
 export const getDeals = async (offset = 0, limit = 20): Promise<GameList> => {
-  const res = await client.get<GameList>('/api/games/deals', { params: { offset, limit } })
+  const res = await client.get<GameList>('/games/deals', { params: { offset, limit } })
   return res.data
 }

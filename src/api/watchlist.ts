@@ -14,20 +14,20 @@ export interface Watchlist {
 
 // 찜하기 목록 조회
 export const getMyWatchlist = async (): Promise<Watchlist[]> => {
-  const res = await client.get<Watchlist[]>('/api/watchlist')
+  const res = await client.get<Watchlist[]>('/watchlist')
   return res.data
 }
 
 // 찜하기
 export const addWatch = async (itadId: string, targetPrice: number): Promise<Watchlist> => {
-  const res = await client.post<Watchlist>('/api/watchlist', { itadId, targetPrice })
+  const res = await client.post<Watchlist>('/watchlist', { itadId, targetPrice })
   return res.data
 }
 
 // 찜 목표가 수정
 export const updateTargetPrice = (watchlistId: number, newTargetPrice: number) =>
-    client.put(`/api/watchlist/${watchlistId}`, { newTargetPrice })
+    client.put(`/watchlist/${watchlistId}`, { newTargetPrice })
 
 // 찜 삭제
 export const removeWatch = (watchlistId: number) =>
-    client.delete(`/api/watchlist/${watchlistId}`)
+    client.delete(`/watchlist/${watchlistId}`)
