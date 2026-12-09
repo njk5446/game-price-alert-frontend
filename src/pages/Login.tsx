@@ -1,0 +1,32 @@
+import { useState, type SyntheticEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { login } from "../api/auth";
+import { getErrorMessage } from "../api/client";
+
+export default function Login() {
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [error, setError] = useState('')
+    const navigate = useNavigate()
+
+    const handleSubmit = async (e: SyntheticEvent) => {
+        e.preventDefault() // 새로고침 막기
+        setError('')
+        try {
+            await login({ email, password})
+            navigate('/watchlist')
+        } catch (err) {
+            setError(getErrorMessage(err))
+        }
+    }
+
+    return (
+        <form onSubmit={handleSubmit}>
+        <h1>로그인</h1>
+        <input type="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="password" placeholder="비밀번호" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <button type="submit">로그인</button>
+        {error && <p style={{ color: 'red' }}>{error}</p>}
+        </form>
+    )
+}

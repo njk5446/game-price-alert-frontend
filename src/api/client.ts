@@ -1,0 +1,21 @@
+import axios from "axios";
+
+// 백엔드 호출용 공통 인스턴스. vite 프록시(/api)를 거친다
+const client = axios.create({
+    withCredentials: true, // 세션 쿠키를 주고받기 위해 필요
+})
+
+// 백엔드의 오류 응답은 모두 {"message": ...} 형식
+interface ErrorResponse {
+    message: string
+}
+
+// 오류에서 사용자에게 보여줄 메시지를 꺼낸다
+export function getErrorMessage(error: unknown): string {
+    if (axios.isAxiosError<ErrorResponse>(error)) {
+        return error.response?.data?.message ?? '요청에 실패했습니다.'
+    }
+    return '알 수 없는 오류가 발생했습니다.'
+}
+
+export default client
