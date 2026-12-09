@@ -24,6 +24,39 @@ export interface GameList {
   hasMore: boolean       // 다음 페이지 있는지
 }
 
+// 게임 상세 (백엔드 GameDetailResponse)
+export interface GameDetail {
+  itadId: string                 // 게임 ID
+  title: string                  // 제목
+  boxart: string | null          // 이미지
+  currentPrice: number | null    // 현재가
+  discountRate: number | null    // 할인율
+  saleEndsAt: string | null      // 할인 종료 시점
+  flag: string | null            // 할인 배지
+  historyLow: HistoryLow | null  // 역대 최저가
+  priceHistory: PriceHistoryItem[]  // 가격 변동 이력
+}
+
+// 역대 최저가
+export interface HistoryLow {
+  all: number | null     // 전체 기간
+  year1: number | null   // 1년
+  month3: number | null  // 3개월
+}
+
+// 가격 변동 이력
+export interface PriceHistoryItem {
+  changedAt: string          // 변동 시점
+  price: number | null       // 판매가
+  regularPrice: number | null  // 정가
+  discountRate: number | null  // 할인율
+}
+
+export const getGameDetail = async (itadId: string): Promise<GameDetail> => {
+  const res = await client.get<GameDetail>(`/api/games/${itadId}/detail`)
+  return res.data
+}
+
 export const searchGames = async (title: string): Promise<GameSearchResult[]> => {
   const res = await client.get<GameSearchResult[]>('/api/games/search', { params: { title } })
   return res.data
