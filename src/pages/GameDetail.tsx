@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { getGameDetail } from '../api/games'
 import type { GameDetail as GameDetailType } from '../api/games'
 import { getErrorMessage } from '../api/client'
+import PriceChart from "../components/PriceChart.tsx";
 
 export default function GameDetail() {
     const { itadId } = useParams() // 주소의 /games/:itadId 부분
@@ -29,6 +30,7 @@ export default function GameDetail() {
             </p>
 
             <h2>가격 변동</h2>
+            <PriceChart history={game.priceHistory} />
             <ul>
                 {game.priceHistory.map((item) => (
                     <li key={item.changedAt}>
