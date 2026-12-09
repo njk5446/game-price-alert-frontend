@@ -1,5 +1,5 @@
 import { useState, type SyntheticEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from 'react-router-dom'
 import { login } from "../api/auth";
 import { getErrorMessage } from "../api/client";
 
@@ -22,11 +22,24 @@ export default function Login() {
 
     return (
         <form onSubmit={handleSubmit}>
-        <h1>로그인</h1>
-        <input type="email" placeholder="이메일" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input type="password" placeholder="비밀번호" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit">로그인</button>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+            <h1>로그인</h1>
+            <input
+                type="email"
+                placeholder="이메일"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+            />
+            <input
+                type="password"
+                placeholder="비밀번호"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+            />
+            <button type="submit">로그인</button>
+            {error && <p style={{ color: 'red' }}>{error}</p>}
+            <p>
+                계정이 없나요? <Link to="/signup">회원가입</Link>
+            </p>
         </form>
     )
 }
