@@ -6,6 +6,12 @@ export interface Credentials {
     password: string
 }
 
+// 로그인 응답
+export interface LoginResponse {
+    accessToken: string
+}
+
+
 // 내 정보 응답
 export interface Me {
     email: string
@@ -14,9 +20,11 @@ export interface Me {
 // 회원가입
 export const signup = (data: Credentials) => client.post('/auth/signup', data)
 
-// 로그인: 성공하면 서버가 세션 쿠키(JSESSIONID)를 내려줌
-// 이후 요청부터는 브라우저가 쿠키를 자동으로 붙여서 로그인 상태로 인식됨
-export const login = (data: Credentials) => client.post('/auth/login', data)
+// 로그인: 성공하면 서버가 JWT를 내려줌
+export async function login(data: Credentials): Promise<LoginResponse> {
+    const res = await client.post<LoginResponse>('/auth/login', data)
+    return res.data
+}
 
 // 내 정보 조회
 export async function getMe(): Promise<Me> {

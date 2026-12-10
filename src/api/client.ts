@@ -1,12 +1,20 @@
 import axios from "axios";
+import {getToken} from "./token.ts";
 
 
 // 백엔드 호출용 공통 인스턴스. vite 프록시(/api)를 거친다
 const client = axios.create({
     baseURL: '/api', // 공통 주소 앞부분
-    withCredentials: true, // 세션 쿠키를 주고받기 위해 필요
 })
 
+// 요청마다 토큰 첨부
+client.interceptors.request.use((config) => {
+    const token = getToken()
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+})
 // 백엔드의 오류 응답은 모두 {"message": ...} 형식
 interface ErrorResponse {
     message: string

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { login } from "../api/auth";
 import { getErrorMessage } from "../api/client";
 import {useAuth} from "../auth/AuthContext.tsx";
+import {saveToken} from "../api/token.ts";
 
 export default function Login() {
     const [email, setEmail] = useState('')
@@ -15,7 +16,8 @@ export default function Login() {
         e.preventDefault() // 새로고침 막기
         setError('')
         try {
-            await login({ email, password})
+            const { accessToken } = await login({ email, password })
+            saveToken(accessToken) // 토큰 저장
             await refresh() // 로그인 상태 갱신
             navigate('/watchlist')
         } catch (err) {
