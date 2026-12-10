@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDeals, searchGames } from '../api/games'
 import type { GameListItem, GameSearchResult } from '../api/games'
@@ -9,12 +9,39 @@ export default function Home() {
     const [error, setError] = useState('')
     const [keyword, setKeyword] = useState('')                      // 검색창 입력값
     const [suggestions, setSuggestions] = useState<GameSearchResult[]>([]) // 미리보기 결과
+    const [nextOffset, setNextOffset] = useState(0) // 다음에 요청할 위치
+    const [hasMore, setHasMore] = useState(true) // 더 있는지
+    const [loading, setLoading] = useState(false) // 불러오는 중
+    const bottomRef = useRef<HTMLDivElement>(null) // 목록 맨 아래 감지용
 
+    // 다음 페이지 불러오기
+    const loadMore = async () => {
+        if (loading || !hasMore) return
+        setLoading(true)
+        try {
+            const data = await getDeals(nextOffset)
+            setGames(games.concat(data.games))
+            setNextOffset(data.nextOffset)
+            setHasMore(data.hasMore)
+        } catch (err) {
+            setError(getErrorMessage(err))
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    // 맨 아래 요소가 화면에 보이면 다음 페이지 요청
     useEffect(() => {
-        getDeals()
-            .then((data) => setGames(data.games))
-            .catch((err) => setError(getErrorMessage(err)))
-    }, [])
+        const target = bottomRef.current
+        if (!target) return
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) loadMore()
+        }, { rootMargin: '300px' }) // 바닥 300px 전에 미리 불러옴
+        observer.observe(target)
+
+        return () => observer.disconnect()
+    })
 
     // 입력이 멈춘 뒤 0.3초가 지나면 검색 (타이핑하는 동안은 요청하지 않음)
     useEffect(() => {
@@ -22,14 +49,13 @@ export default function Home() {
         if (word.length < 2) return
 
         let cancelled = false
-        const timer = setTimeout(() => {
-            searchGames(word)
-                .then((result) => {
-                    if (!cancelled) setSuggestions(result)
-                })
-                .catch(() => {
-                    if (!cancelled) setSuggestions([])
-                })
+        const timer = setTimeout(async () => {
+            try {
+                const result = await searchGames(word)
+                if (!cancelled) setSuggestions(result)
+            } catch {
+                if (!cancelled) setSuggestions([])
+            }
         }, 300)
 
         return () => {
@@ -69,6 +95,9 @@ export default function Home() {
                     </li>
                 ))}
             </ul>
+            <div ref={bottomRef} style={{ height: 1 }} />
+            {loading && <p>불러오는 중...</p>}
+            {!hasMore && <p>마지막입니다.</p>}
         </div>
     )
 }

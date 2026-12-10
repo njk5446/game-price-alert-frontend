@@ -31,9 +31,14 @@ export default function GameDetail() {
 
     useEffect(() => {
         if (!itadId) return
-        getGameDetail(itadId)
-            .then(setGame)
-            .catch((err) => setError(getErrorMessage(err)))
+        const load = async () => {
+            try {
+                setGame(await getGameDetail(itadId))
+            } catch (err) {
+                setError(getErrorMessage(err))
+            }
+        }
+        load()
     }, [itadId])
 
     if (error) return <p style={{ color: 'red' }}>{error}</p>

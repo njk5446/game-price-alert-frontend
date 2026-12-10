@@ -38,7 +38,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // 앱 시작 시 한 번 조회
     useEffect(() => {
-        refresh().finally(() => setLoading(false))
+        const init = async () => {
+            await refresh()
+            setLoading(false)
+        }
+        init()
     }, [])
 
     return (

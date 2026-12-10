@@ -11,9 +11,14 @@ export default function WatchlistPage() {
     const [message, setMessage] = useState('')        // 수정 오류 안내
 
     useEffect(() => {
-        getMyWatchlist()
-            .then(setItems)
-            .catch((err) => setError(getErrorMessage(err)))
+        const load = async () => {
+            try {
+                setItems(await getMyWatchlist())
+            } catch (err) {
+                setError(getErrorMessage(err))
+            }
+        }
+        load()
     }, [])
 
     const startEdit = (item: Watchlist) => {
