@@ -1,15 +1,16 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { getMe, logout as logoutApi } from '../api/auth'
+import { getMe } from '../api/auth'
 import type { Me } from '../api/auth'
 import { isUnauthorized } from '../api/client'
+import {getToken, removeToken} from "./token.ts";
 
 // 공유할 값
 interface AuthContextValue {
     me: Me | null // null이면 로그아웃 상태
     loading: boolean // 최초 확인 중
     refresh: () => Promise<void>
-    logout: () => Promise<void>
+    logout: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -20,6 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // 내 정보 다시 조회
     const refresh = async () => {
+        if (!getToken()) {
+            setMe(null) // 토큰이 없으면 서버에 묻지 않고 로그아웃 상태
+            return
+        }
         try {
             setMe(await getMe())
         } catch (err) {
@@ -30,9 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }
 
-    // 로그아웃
-    const logout = async () => {
-        await logoutApi()
+    // 로그아웃: 토큰만 지우면 끝
+    const logout = () => {
+        removeToken()
         setMe(null)
     }
 

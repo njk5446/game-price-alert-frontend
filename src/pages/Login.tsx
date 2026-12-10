@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { login } from "../api/auth";
 import { getErrorMessage } from "../api/client";
 import {useAuth} from "../auth/AuthContext.tsx";
-import {saveToken} from "../api/token.ts";
+import {saveToken} from "../auth/token.ts";
 
 export default function Login() {
     const [email, setEmail] = useState('')

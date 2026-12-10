@@ -1,5 +1,5 @@
 import axios from "axios";
-import {getToken} from "./token.ts";
+import {getToken} from "../auth/token.ts";
 
 
 // 백엔드 호출용 공통 인스턴스. vite 프록시(/api)를 거친다
